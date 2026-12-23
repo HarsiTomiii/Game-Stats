@@ -11,11 +11,12 @@ const SPECIES = [
   ["flying-wyvern", "Flying Wyverns"], ["fanged-beast", "Fanged Beasts"], ["bird-wyvern", "Bird Wyverns"],
   ["brute-wyvern", "Brute Wyverns"], ["leviathan", "Leviathans"], ["temnoceran", "Temnocerans"], ["amphibian", "Amphibians"],
   ["cephalopod", "Cephalopods"], ["demi-elder", "Demi-Elders"], ["elder-dragon", "Elder Dragons"], ["construct", "Constructs"],
-  ["machine", "Machines"], ["other", "Other"],
+  ["machine", "Machines"], ["herbivore", "Herbivores"], ["neopteron", "Neopterons"], ["wingdrake", "Wingdrakes"], ["other", "Other"],
 ];
+const speciesGroup = (sp) => (SPECIES.some(([k]) => k === sp) ? sp : "other");   // a class this list does not know must not vanish
 const SPECIES_ONE = { "flying-wyvern": "Flying Wyvern", "fanged-beast": "Fanged Beast", "bird-wyvern": "Bird Wyvern", "brute-wyvern": "Brute Wyvern",
   leviathan: "Leviathan", temnoceran: "Temnoceran", amphibian: "Amphibian", cephalopod: "Cephalopod", "demi-elder": "Demi-Elder",
-  "elder-dragon": "Elder Dragon", construct: "Construct", machine: "Machine", other: "Large monster" };
+  "elder-dragon": "Elder Dragon", construct: "Construct", machine: "Machine", herbivore: "Herbivore", neopteron: "Neopteron", wingdrake: "Wingdrake", other: "Large monster" };
 const GLYPH = {
   "flying-wyvern": "M3 15C7 8 12 6 21 5C17 9 15 12 14 17C12 14 9 13 3 15ZM14 17 12 21",
   "fanged-beast": "M5 6C9 4 15 4 19 6L17 10 15 8 13 15 12 8 11 15 9 8 7 10Z",
@@ -185,7 +186,7 @@ function renderGuideList(rows) {
   rows = rows.filter((r) => r.small === (G.kind === "small"));
   const vis = rows.filter((r) => (G.filter === "all" || (G.filter === "hunted" ? r.hunted > 0 : r.hunted === 0)) && (!q || norm(r.name).includes(q)));
   const html = SPECIES.map(([sp, label]) => {
-    const list = vis.filter((r) => r.species === sp).sort((a, b) => a.name.localeCompare(b.name));
+    const list = vis.filter((r) => speciesGroup(r.species) === sp).sort((a, b) => a.name.localeCompare(b.name));
     if (!list.length) return "";
     return `<div class="g-class">${label}</div><div class="g-grid">${list.map((r) => {
       const sel = r.name === G.sel;
@@ -205,13 +206,15 @@ function renderGuideList(rows) {
   document.querySelectorAll("#gFilter button").forEach((b) => b.classList.toggle("on", b.dataset.f === G.filter));
 }
 
+// a picture with a background has no outline, its shadow would be a black box: the icon until the monster is hunted
+const artOf = (r) => { const a = art(r.name); return a.scene && r.hunted <= 0 ? { ...a, render: null, scene: false } : a; };
 function renderGuideDetail(r) {
   if (!r) { $("gDetail").innerHTML = `<div class="g-empty">No monster data yet.</div>`; G.heroId = null; return; }
   const g = r.g || {}, mine = r.mine || { kills: [], loot: {}, lootN: 0, dealt: 0, best: null, quests: 0 };
   const kills = (mine.kills || []).map((k) => ({ ...k, t: Date.parse(k.ts) })).sort((a, b) => b.t - a.t);
   const first = kills[kills.length - 1], last = kills[0];
   const sizeMax = r.lg?.max, sizeMin = r.lg?.min;
-  const a = art(r.name);
+  const a = artOf(r);
   const shadow = r.hunted <= 0;   // not hunted yet: shadow art only, no spoiler of the look
   // the hero frame (with the sliding-in picture) is rebuilt only when the monster (or its shadow state) changes;
   // numbers, tabs and the tab body update inside it
@@ -220,7 +223,7 @@ function renderGuideDetail(r) {
     const pic = a.render || a.icon;
     $("gDetail").innerHTML = `
       <div class="g-hero${shadow ? " shadow" : ""}" id="gHero">
-        ${pic ? `<img class="render${a.render ? "" : " icon"}${!a.render && a.opaque ? " op" : ""}" src="${pic}" alt="" data-zoom="1" title="${shadow ? "Hunt it to reveal it" : "Click to enlarge"}">` : ""}
+        ${pic ? `<img class="render${a.render ? (a.scene ? " scene" : "") : " icon"}${!a.render && a.opaque ? " op" : ""}" src="${pic}" alt="" data-zoom="1" title="${shadow ? "Hunt it to reveal it" : "Click to enlarge"}">` : ""}
         ${G.assets.ui?.["ring-r"] ? `<img class="ring" src="${G.assets.ui["ring-r"]}" alt="">` : ""}
         ${pic ? `<button class="g-zoom" data-zoom="1" title="${shadow ? "Shadow only until you hunt it" : "Show the image large"}">⤢ View image</button>` : ""}
         <div class="g-hero-in" id="gHeroIn"></div>
@@ -266,7 +269,7 @@ function renderGuideDetail(r) {
 function openZoom() {
   const r = guideRows().find((x) => x.name === G.sel);
   if (!r) return;
-  const a = art(r.name), pic = a.render || a.icon;
+  const a = artOf(r), pic = a.render || a.icon;
   if (!pic) return;
   const shadow = r.hunted <= 0;
   const box = document.createElement("div");

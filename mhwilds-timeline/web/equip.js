@@ -65,16 +65,21 @@ function skillWorth(kind, attacks) {
 // best piece per slot; skill levels above the maximum are worth nothing, so slots are re-picked a few rounds
 function armorPick(pieces, kind, attacks) {
   const worth = skillWorth(kind, attacks), res = [...new Set(attacks.map((a) => EQ_THREAT[a]?.[0]).filter(Boolean))];
-  // damage taken = 80 / (80 + defense): one point of defense is worth 2-3 points of resistance early on, about 1 late in the game
-  const early = Math.max(0, ...pieces.map((a) => a.defense || 0)) < 40, dw = early ? 1 : 0.6, rw = early ? 0.4 : 0.6;
-  const base = (a) => (a.defense || 0) * dw + res.reduce((s, k) => s + (a.res?.[k] || 0) * rw, 0) + a.slots.reduce((s, n) => s + n * 1.2, 0);
+  // damage taken = 80 / (80 + defense) x (1 - resistance / 100 on the elemental half of the attacks), over the whole set;
+  // 20 or more resistance also stops the blight. The factor turns "less damage" into the same points as the skills.
+  const early = Math.max(0, ...pieces.map((a) => a.defense || 0)) < 40, points = early ? 140 : 230;
+  const guard = (set) => {
+    const sum = (f) => set.reduce((s, a) => s + (f(a) || 0), 0), R = res.map((k) => sum((a) => a.res?.[k]));
+    return points * (Math.log(80 + sum((a) => a.defense)) - Math.log(1 - R.reduce((s, r) => s + 0.5 / res.length * r / 100, 0))) + R.filter((r) => r >= 20).length * 6;
+  };
+  const slotsWorth = (a) => a.slots.reduce((s, n) => s + n * 1.2, 0);
   const pick = {}, by = Object.fromEntries(SLOTS.map(([s]) => [s, pieces.filter((a) => a.kind === s)]));
   const levels = (skip) => { const l = {}; for (const [s, a] of Object.entries(pick)) if (a && s !== skip) for (const [n, lv, k] of a.sk) if (k === "armor") l[n] = (l[n] || 0) + lv; return l; };
   for (let round = 0; round < 4; round++) for (const [s] of SLOTS) {
-    const have = levels(s);
+    const have = levels(s), rest = Object.entries(pick).filter(([k, a]) => a && k !== s).map(([, a]) => a);
     let best = null, bv = -1e9;
     for (const a of by[s]) {
-      let v = base(a);
+      let v = guard([...rest, a]) + slotsWorth(a);
       for (const [n, lv, k] of a.sk) if (k === "armor") v += Math.max(0, Math.min(lv, (EQ_MAX[n] || 3) - (have[n] || 0))) * (worth[n] ?? 0.4);
       if (v > bv) { bv = v; best = a; }
     }
@@ -83,6 +88,7 @@ function armorPick(pieces, kind, attacks) {
   const lv = levels(null), sel = Object.values(pick).filter(Boolean);
   return { pick, levels: Object.entries(lv).sort((a, b) => (worth[b[0]] || 0) * b[1] - (worth[a[0]] || 0) * a[1]), worth, res: res.map((k) => [k, sel.reduce((s, a) => s + (a.res?.[k] || 0), 0)]), def: sel.reduce((s, a) => s + (a.defense || 0), 0) };
 }
+const signed = (v) => (v > 0 ? "+" : "") + v;
 function equipTab(r, g) {
   if (!r.g) return `<p class="g-note">No database entry for this monster yet.</p>`;
   const kind = smKind();
@@ -95,7 +101,8 @@ function equipTab(r, g) {
   const high = SM.data.armor.some((a) => a.rank === "high" && ownA.has(a.name)) || (S.state?.hr || 0) >= 10;
   const rank = EQ.rank || (high ? "all" : "low");
   const mine = SM.data.weapons.filter((w) => ownW.has(w.name)).map((w) => weaponScore(w, g)).sort((a, b) => b.dmg - a.dmg);
-  const craft = SM.data.weapons.filter((w) => rank === "all" || w.rarity <= 4).map((w) => ({ ...weaponScore(w, g), path: ownW.has(w.name) ? { steps: [] } : smPath(w, byName, ownW, 14) }))
+  const old = outgrown(byName, ownW);   // earlier stages of your own weapons are no advice
+  const craft = SM.data.weapons.filter((w) => !old.has(w.name) && (rank === "all" || w.rarity <= 4)).map((w) => ({ ...weaponScore(w, g), path: ownW.has(w.name) ? { steps: [] } : smPath(w, byName, ownW, 14) }))
     .filter((x) => x.path).sort((a, b) => b.dmg - a.dmg).slice(0, 3);
   const top = Math.max(craft[0]?.dmg || 0, mine[0]?.dmg || 0) || 1;
   const armMine = armorPick(SM.data.armor.filter((a) => ownA.has(a.name)), kind, ex.attacks);
@@ -114,10 +121,11 @@ function equipTab(r, g) {
   const threats = new Set(ex.attacks.flatMap((a) => Object.keys(EQ_THREAT[a]?.[1] || {})));
   const aTable = (A, craftable) => `<table class="g-table eq-arm"><tbody>${SLOTS.map(([s, l]) => { const a = A.pick[s]; if (!a) return `<tr><td>${l}</td><td colspan="3" class="g-note">nothing owned</td></tr>`;
     const c = craftable && !ownA.has(a.name) ? smCost([{ mats: a.craft, z: a.craftZ }], inv.have) : null;
-    return `<tr><td>${l}</td><td><b>${esc(a.name)}</b> ${rar(a.rarity)}<div class="g-note">${esc(a.skills.join(", ") || "no skills")}</div>${c ? `<div class="sm-mats">${c.mats.map(matChip).join("")}</div>` : ""}</td><td class="n">${a.defense}</td>
+    return `<tr><td>${l}</td><td><b>${esc(a.name)}</b> ${rar(a.rarity)}<div class="g-note">${esc(a.skills.join(", ") || "no skills")}${A.res.map(([k]) => ` · <span class="eq-res${(a.res?.[k] || 0) < 0 ? " neg" : ""}" title="${ELEM[k].label} resistance">${elemIcon(k, "s")}${signed(a.res?.[k] || 0)}</span>`).join("")}</div>${c ? `<div class="sm-mats">${c.mats.map(matChip).join("")}</div>` : ""}</td><td class="n">${a.defense}</td>
       ${craftable ? `<td>${c ? pct(c.completion) + pinBtn(a.name) : `<span class="sm-ready">Owned</span>`}</td>` : ""}</tr>`; }).join("")}</tbody></table>
-    <div class="eq-sum"><span><b>${A.def}</b> defense</span>${A.res.map(([k, v]) => `<span>${elemIcon(k, "s")} <b>${v > 0 ? "+" : ""}${v}</b> ${ELEM[k].label} res</span>`).join("")}
-      ${A.levels.filter(([n]) => A.worth[n]).slice(0, 7).map(([n, v]) => `<span class="eq-why ${threats.has(n) ? "good" : ""}">${esc(n)} ${Math.min(v, EQ_MAX[n] || 3)}</span>`).join("")}</div>`;
+    <div class="eq-sum"><span><b>${A.def}</b> defense</span>${A.res.map(([k, v]) => `<span class="eq-res${v < 0 ? " neg" : ""}" title="About ${Math.abs(v)}% ${v < 0 ? "more" : "less"} ${ELEM[k].label.toLowerCase()} damage. 20 or more also stops the blight.">${elemIcon(k, "s")} <b>${signed(v)}</b> ${ELEM[k].label} res${v >= 20 ? " · no blight" : ""}</span>`).join("")}
+      ${A.levels.filter(([n]) => A.worth[n]).slice(0, 7).map(([n, v]) => `<span class="eq-why ${threats.has(n) ? "good" : ""}">${esc(n)} ${Math.min(v, EQ_MAX[n] || 3)}</span>`).join("")}</div>
+    ${A.res.some(([, v]) => v < 0) ? `<p class="g-note">${craftable ? "This set" : "Of what you own, this set"} is weak to ${A.res.filter(([, v]) => v < 0).map(([k]) => ELEM[k].label.toLowerCase()).join(" and ")}, but still comes out best: its defense and skills make up for it.</p>` : ""}`;
   return `
     <div class="g-sec eq-head"><div><h3 class="g-h">What to expect</h3><div class="g-chips">${ex.attacks.map((a) => `<span class="g-chip bad">${esc(a)}</span>`).join("") || `<span class="g-note">no special attacks listed</span>`}</div></div>
       <div><h3 class="g-h">Best elements</h3><div class="g-chips">${(ex.reco.length ? ex.reco.map((x) => x.toLowerCase()) : g.weak.filter((x) => x.kind === "element").map((x) => x.what)).filter((k) => ELEM[k]).map((k) => `<span class="g-chip">${elemIcon(k, "s")} ${ELEM[k].label}</span>`).join("")}</div></div>

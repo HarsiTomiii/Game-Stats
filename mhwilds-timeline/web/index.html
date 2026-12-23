@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="theme-art.css">
 </head>
 <body>
+<!-- shadow of an icon without transparency: its black background becomes see-through, the figure black -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cutBlack" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5 5 5 0 -.7"/></filter></svg>
 <nav class="topnav">
   <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#cdbb94" stroke-width="1.2"><path d="M12 2 22 12 12 22 2 12Z"/><path d="M12 6.5 17.5 12 12 17.5 6.5 12Z" stroke="#f0a030"/><path d="M2 12h4.5M17.5 12H22M12 2v4.5M12 17.5V22" opacity=".6"/></svg>Hunter's Log</div>
   <div class="tabs">

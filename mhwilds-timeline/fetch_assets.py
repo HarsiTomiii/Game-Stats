@@ -16,6 +16,7 @@ import os
 import re
 import sys
 import urllib.request
+import zlib
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -63,6 +64,26 @@ def strip_png_gamma(data):
             out.append(data[i:end])
         i = end
     return b"".join(out)
+
+
+def is_scene(path):
+    """True for a picture with a background (its top left pixel is not transparent) instead of a cut-out monster."""
+    try:
+        with open(path, "rb") as fh:
+            data = fh.read()
+        if not data.startswith(b"\x89PNG") or data[24] != 8:
+            return False
+        if data[25] != 6:                 # palette cut-outs have transparency in a tRNS chunk, plain RGB has none
+            return b"tRNS" not in data[:4096]
+        i, idat = 8, b""
+        while i + 8 <= len(data) and len(idat) < 65536:
+            n = int.from_bytes(data[i:i + 4], "big")
+            if data[i + 4:i + 8] == b"IDAT":
+                idat += data[i + 8:i + 8 + n]
+            i += 12 + n
+        return zlib.decompressobj().decompress(idat, 16)[4] > 200   # filter byte, R, G, B, A
+    except (OSError, IndexError, zlib.error):
+        return False
 
 
 def save(path, data):
@@ -144,11 +165,13 @@ def run(force=False):
             if name not in man["monsters"] or "render" not in man["monsters"][name]:
                 if fetch(OFFICIAL + src.replace(" ", "%20"), os.path.join(ASSETS, rel), force, log):
                     man["monsters"].setdefault(name, {})["render"] = rel
+                    if is_scene(os.path.join(ASSETS, rel)):
+                        man["monsters"][name]["scene"] = True
     except Exception as e:
         log.append(f"official monster page failed: {e}")
         for k, v in old.get("monsters", {}).items():
             if v.get("render"):
-                man["monsters"].setdefault(k, {})["render"] = v["render"]
+                man["monsters"].setdefault(k, {}).update({x: v[x] for x in ("render", "scene") if x in v})
 
     # UI ornaments: hashed names come from the site's stylesheet
     try:

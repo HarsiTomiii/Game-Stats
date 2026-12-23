@@ -102,6 +102,8 @@
 .g-hero.shadow .mi img, .g-tile.shadow .mi img { filter: brightness(0) drop-shadow(0 0 1px rgba(205, 187, 148, .55)); mix-blend-mode: normal; }
 .g-hero.shadow .mi::before { opacity: .25; }
 .g-tile.shadow:not(.unseen) .mi img { opacity: .8; }
+.g-tile.shadow .mi.op img, .g-tile.unseen .mi.op img, .g-hero.shadow .mi.op img { filter: url(#cutBlack) drop-shadow(0 0 1px rgba(205, 187, 148, .55)); }
+.g-hero.shadow .render.op, .g-lightbox img.shadow.op { filter: url(#cutBlack) drop-shadow(0 0 2px rgba(205, 187, 148, .45)) drop-shadow(0 0 18px rgba(240, 160, 48, .18)); mix-blend-mode: normal; }
 /* popup */
 .g-lightbox { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(5, 4, 3, .88); backdrop-filter: blur(4px); cursor: zoom-out; animation: gFade .2s ease-out; }
 .g-lightbox figure { margin: 0; padding: 26px 30px 16px; max-width: 92vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center;
@@ -112,3 +114,6 @@
 .g-lightbox figcaption b { color: var(--text); font-weight: 500; font-size: 16px; letter-spacing: .2em; }
 .g-lightbox figcaption span { color: var(--muted); font-size: 11px; letter-spacing: .1em; }
 @keyframes gFade { from { opacity: 0; } to { opacity: 1; } }
+/* renders that are a full picture with a background (Lagiacrus, Seregios): fill the right side and fade out to the left */
+.g-hero .render.scene { right: 0; top: 0; transform: none; height: 100%; width: 62%; max-width: 62%; object-fit: cover; animation: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }

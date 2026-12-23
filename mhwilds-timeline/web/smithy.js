@@ -63,12 +63,25 @@ function smPath(w, byName, owned, max) {
   }
   return null;
 }
+// names of every weapon an owned one was upgraded from: you already have the better version
+function outgrown(byName, owned) {
+  const out = new Set();
+  for (const n of owned) for (let x = byName.get(byName.get(n)?.previous); x && !out.has(x.name); x = byName.get(x.previous)) out.add(x.name);
+  return out;
+}
+// an owned weapon of the same type that is at least as good in everything
+function beaten(w, mine) {
+  const val = (x, e) => x.element.find((q) => q.element === e.element)?.value || 0;
+  return mine.some((o) => o.kind === w.kind && o.attack >= w.attack && (o.affinity || 0) >= (w.affinity || 0) && w.element.every((e) => val(o, e) >= (e.value || 0)));
+}
 function togglePin(n) { SM.pins.has(n) ? SM.pins.delete(n) : SM.pins.add(n); localStorage.setItem("mhw.smPins", JSON.stringify([...SM.pins])); SM.lastHtml = ""; }
 // a pinned weapon or armour piece that is not among the suggestions (pinned in the field guide's Equipment tab)
 function pinTarget(name, inv) {
   const byName = new Map(SM.data.weapons.map((w) => [w.name, w])), g = SM.data.gear;
   const w = byName.get(name), a = SM.data.armor.find((x) => x.name === name);
-  const steps = w ? smPath(w, byName, new Set([...(g?.ownedWeapons || []), g?.weapon?.name]), 14)?.steps : a ? [{ mats: a.craft, z: a.craftZ }] : null;
+  const own = new Set([...(g?.ownedWeapons || []), g?.weapon?.name].filter(Boolean));
+  if (w && outgrown(byName, own).has(name)) return null;
+  const steps = w ? smPath(w, byName, own, 14)?.steps : a ? [{ mats: a.craft, z: a.craftZ }] : null;
   return steps && !(g?.ownedWeapons || []).includes(name) && !(g?.ownedArmor || []).includes(name) ? { name, mats: smCost(steps, inv.have).mats } : null;
 }
 
@@ -80,9 +93,9 @@ function weaponSuggestions(inv) {
   const cur = byName.get(g?.weapon?.name) || null;
   if (cur) owned.add(cur.name);
   const maxR = Math.max(cur?.rarity || 1, ...[...owned].map((n) => byName.get(n)?.rarity || 0));
-  const out = [];
+  const out = [], old = outgrown(byName, owned), mine = [...owned].map((n) => byName.get(n)).filter(Boolean);
   for (const w of ws) {
-    if (owned.has(w.name) || w.rarity > maxR + 2) continue;
+    if (owned.has(w.name) || old.has(w.name) || w.rarity > maxR + 2 || beaten(w, mine)) continue;
     const path = smPath(w, byName, owned, 4);
     if (!path) continue;
     const { steps, from } = path;
@@ -107,9 +120,9 @@ function armorSuggestions(inv) {
   const maxR = Math.max(1, ...ownedPieces.map((a) => a.rarity || 0));
   const per = {};
   for (const [slot] of SLOTS) {
-    const cur = worn[slot];
+    const cur = worn[slot], best = Math.max(0, ...ownedPieces.filter((a) => a.kind === slot).map((a) => a.defense || 0));   // worn or in the box
     per[slot] = { cur, list: ar.filter((a) => a.kind === slot && !owned.has(a.name) && (high || a.rank === "low") && a.rarity <= maxR + 2 && a.craft.length
-        && (!cur || a.defense > cur.defense))
+        && a.defense > best)
       .map((a) => { const c = smCost([{ mats: a.craft, z: a.craftZ }], inv.have); return { a, ...c, ...access(c.mats), gain: a.defense - (cur?.defense || 0), ready: c.completion >= 1 && (g?.money == null || c.zenny <= g.money) }; })
       .sort((x, y) => (y.ready - x.ready) || (y.completion + y.access * 1.3) - (x.completion + x.access * 1.3) || (y.gain - x.gain)).slice(0, 3) };
   }

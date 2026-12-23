@@ -809,10 +809,11 @@ class Timeline:
         """Per monster: quests with it as target, and the fastest clear (cleared quests with exactly one large kill)."""
         for m in self.monsters.values():
             m["best"], m["quests"] = None, 0
+        big = {g["name"] for g in GUIDE if not g["small"]}   # quests can have small monsters (Piragill...) as target too
         for h in self.hunts:
             for name in {species_name(x) for x in h["targets"]}:
                 m = self._mon(name)
-                m["large"] = True
+                m["large"] = m["large"] or name in big
                 m["quests"] += 1
             if h["result"] == "clear" and h.get("secs") and len(h["kills"]) == 1:
                 m = self.monsters.get(species_name(h["kills"][0]["name"]))

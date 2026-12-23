@@ -52,3 +52,4 @@
 .eq-bar { flex: 0 0 100%; display: flex; gap: 2px; height: 6px; } .eq-bar i { border-radius: 1px; min-width: 2px; } .eq-bar i:last-child { border-radius: 1px 4px 4px 1px; }
 .eq-split span > i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; } .eq-split b { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; } .eq-split .tot { margin-left: auto; }
 .eq-split i.raw { background: #cdbb94; } .eq-split i.el { background: #e76624; } .eq-split i.bonus { background: #338ced; }
+.eq-res { white-space: nowrap; } .eq-res.neg, .eq-sum .eq-res.neg b { color: #ec8a78; }
