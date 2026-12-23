@@ -418,6 +418,7 @@ class Timeline:
         self.loc_time = {}       # (session, day, locale name) -> [base min, quest min, field min]
         self.marks = []          # kills and carts with a position
         self.gear = None         # latest gear record (worn gear, item box, owned gear, zenny)
+        self.armor_levels = {}   # armour piece -> upgrade level when last worn (the script reads levels of worn pieces only)
         self.last_quest = None   # (hunt, end time) of the quest that ended last: rewards come after it
         self.rewards_ev = None   # (event, time) of the open quest-rewards row
         self.changed = []        # events changed after they were sent (reward rows that grew)
@@ -503,6 +504,10 @@ class Timeline:
             self.gear = dict(r, ts=iso(t))
             self.gear.pop("e", None)
             self.gear.pop("t", None)
+            for a in r.get("armor") or []:
+                if isinstance(a, dict) and a.get("name") and a.get("level"):
+                    self.armor_levels[a["name"]] = a["level"]
+            self.gear["armorLevels"] = dict(self.armor_levels)
             return
         if e == "pos":
             cells = self.heat.setdefault((self.session, iso(t)[:10], str(r.get("st"))), {})

@@ -108,22 +108,27 @@ function weaponSuggestions(inv) {
   return { list: out.sort((a, b) => score(b) - score(a)), cur, owned };
 }
 
+// your own piece with its armor sphere upgrades: a new piece is level 1, every level after that adds 2 defense
+function upgraded(a, gear) {
+  const lv = gear?.armor?.find((p) => p.name === a.name)?.level || gear?.armorLevels?.[a.name];
+  return lv ? { ...a, level: lv, base: a.defense, defense: a.defense + 2 * (lv - 1) } : a;
+}
 function armorSuggestions(inv) {
   const ar = SM.data?.armor || [];
   const g = SM.data?.gear;
   const byName = new Map(ar.map((a) => [a.name, a]));
   const owned = new Set(g?.ownedArmor || []);
   const worn = {};
-  for (const p of g?.armor || []) { const a = byName.get(p.name); if (a) { worn[a.kind] = a; owned.add(a.name); } }
+  for (const p of g?.armor || []) { const a = byName.get(p.name); if (a) { worn[a.kind] = upgraded(a, g); owned.add(a.name); } }
   const ownedPieces = [...owned].map((n) => byName.get(n)).filter(Boolean);
   const high = ownedPieces.some((a) => a.rank === "high") || (S.state?.hr || 0) >= 10;
   const maxR = Math.max(1, ...ownedPieces.map((a) => a.rarity || 0));
   const per = {};
   for (const [slot] of SLOTS) {
-    const cur = worn[slot], best = Math.max(0, ...ownedPieces.filter((a) => a.kind === slot).map((a) => a.defense || 0));   // worn or in the box
+    const cur = worn[slot], best = Math.max(0, ...ownedPieces.filter((a) => a.kind === slot).map((a) => a.defense || 0));   // worn or in the box; new pieces can be upgraded too, so level 1 against level 1
     per[slot] = { cur, list: ar.filter((a) => a.kind === slot && !owned.has(a.name) && (high || a.rank === "low") && a.rarity <= maxR + 2 && a.craft.length
         && a.defense > best)
-      .map((a) => { const c = smCost([{ mats: a.craft, z: a.craftZ }], inv.have); return { a, ...c, ...access(c.mats), gain: a.defense - (cur?.defense || 0), ready: c.completion >= 1 && (g?.money == null || c.zenny <= g.money) }; })
+      .map((a) => { const c = smCost([{ mats: a.craft, z: a.craftZ }], inv.have); return { a, ...c, ...access(c.mats), gain: a.defense - (cur?.defense || 0), same: cur?.level > 1 ? a.defense - cur.base : null, ready: c.completion >= 1 && (g?.money == null || c.zenny <= g.money) }; })
       .sort((x, y) => (y.ready - x.ready) || (y.completion + y.access * 1.3) - (x.completion + x.access * 1.3) || (y.gain - x.gain)).slice(0, 3) };
   }
   return per;
@@ -236,7 +241,7 @@ function renderSmithy() {
         <div class="sm-wcur">${cur ? `<div class="k">Weapon</div><div class="nm">${esc(cur.name)} ${rar(cur.rarity)}</div>
           <div class="st"><b>${cur.attack}</b> attack ${elemTxt(cur.element[0])} ${cur.affinity ? `· ${cur.affinity}% aff.` : ""} ${slotsTxt(cur.slots)}</div>`
           : `<div class="k">Weapon</div><div class="nm">${g?.weapon?.name ? esc(g.weapon.name) : "unknown"}</div><div class="g-note">${g?.weapon?.name ? "not in the weapon data" : "start the game with script 0.4.0"}</div>`}</div>
-        ${SLOTS.map(([k, l]) => { const a = A[k].cur; return `<div class="sm-acur"><div class="k">${l}</div><div class="nm">${a ? esc(a.name) : "—"}</div><div class="st">${a ? `<b>${a.defense}</b> def · ${esc(a.skills.join(", ") || "no skills")}` : ""}</div></div>`; }).join("")}
+        ${SLOTS.map(([k, l]) => { const a = A[k].cur; return `<div class="sm-acur"><div class="k">${l}</div><div class="nm">${a ? esc(a.name) : "—"}</div><div class="st">${a ? `<b>${a.defense}</b> def${a.level ? ` <span title="${a.base} at level 1, +2 per level">(Lv ${a.level})</span>` : ""} · ${esc(a.skills.join(", ") || "no skills")}` : ""}</div></div>`; }).join("")}
       </div>
     </section>
 
@@ -256,10 +261,10 @@ function renderSmithy() {
     </section>
 
     <section class="frame sm-panel">
-      <div class="sm-head"><h2 class="g-title">Armor upgrades</h2><span class="g-note">more defense than what you wear, closest to craftable first (low rank only until you have high rank gear or HR 10)</span></div>
+      <div class="sm-head"><h2 class="g-title">Armor upgrades</h2><span class="g-note">more defense than what you own at the same upgrade level, closest to craftable first (low rank only until you have high rank gear or HR 10)</span></div>
       <table class="g-table sm-armor"><thead><tr><th>Slot</th><th>Piece</th><th class="n">Def</th><th>Skills</th><th>Materials</th><th></th><th></th></tr></thead><tbody>
       ${SLOTS.map(([k, l]) => A[k].list.map((s, i) => `<tr class="${s.ready ? "ready" : ""}"><td>${i ? "" : l}</td><td><b>${esc(s.a.name)}</b> ${rar(s.a.rarity)}${s.ready ? ` <span class="sm-ready">Ready</span>` : ""}</td>
-        <td class="n">${s.a.defense} <span class="up">+${s.gain}</span></td><td class="g-note">${esc(s.a.skills.join(", "))}${s.needs.length ? `<div class="sm-needs">needs ${esc(s.needs.join(", "))}</div>` : ""}</td><td><div class="sm-mats">${s.mats.map(matChip).join("")}</div></td><td>${pct(s.completion)}</td><td>${pinBtn(s.a.name)}</td></tr>`).join("")
+        <td class="n">${s.a.defense} <span class="${s.gain < 0 ? "down" : "up"}" title="New piece at level 1 against what you wear now">${signed(s.gain)}</span>${s.same != null ? `<div class="g-note" title="With the same upgrades as the piece you wear">+${s.same} at Lv ${A[k].cur.level}</div>` : ""}</td><td class="g-note">${esc(s.a.skills.join(", "))}${s.needs.length ? `<div class="sm-needs">needs ${esc(s.needs.join(", "))}</div>` : ""}</td><td><div class="sm-mats">${s.mats.map(matChip).join("")}</div></td><td>${pct(s.completion)}</td><td>${pinBtn(s.a.name)}</td></tr>`).join("")
         || `<tr><td>${l}</td><td colspan="6" class="g-note">no better piece found</td></tr>`).join("")}
       </tbody></table>
     </section>`;

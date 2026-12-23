@@ -67,7 +67,7 @@ function armorPick(pieces, kind, attacks) {
   const worth = skillWorth(kind, attacks), res = [...new Set(attacks.map((a) => EQ_THREAT[a]?.[0]).filter(Boolean))];
   // damage taken = 80 / (80 + defense) x (1 - resistance / 100 on the elemental half of the attacks), over the whole set;
   // 20 or more resistance also stops the blight. The factor turns "less damage" into the same points as the skills.
-  const early = Math.max(0, ...pieces.map((a) => a.defense || 0)) < 40, points = early ? 140 : 230;
+  const early = Math.max(0, ...pieces.map((a) => a.base ?? a.defense ?? 0)) < 40, points = early ? 140 : 230;
   const guard = (set) => {
     const sum = (f) => set.reduce((s, a) => s + (f(a) || 0), 0), R = res.map((k) => sum((a) => a.res?.[k]));
     return points * (Math.log(80 + sum((a) => a.defense)) - Math.log(1 - R.reduce((s, r) => s + 0.5 / res.length * r / 100, 0))) + R.filter((r) => r >= 20).length * 6;
@@ -105,7 +105,7 @@ function equipTab(r, g) {
   const craft = SM.data.weapons.filter((w) => !old.has(w.name) && (rank === "all" || w.rarity <= 4)).map((w) => ({ ...weaponScore(w, g), path: ownW.has(w.name) ? { steps: [] } : smPath(w, byName, ownW, 14) }))
     .filter((x) => x.path).sort((a, b) => b.dmg - a.dmg).slice(0, 3);
   const top = Math.max(craft[0]?.dmg || 0, mine[0]?.dmg || 0) || 1;
-  const armMine = armorPick(SM.data.armor.filter((a) => ownA.has(a.name)), kind, ex.attacks);
+  const armMine = armorPick(SM.data.armor.filter((a) => ownA.has(a.name)).map((a) => upgraded(a, gear)), kind, ex.attacks);
   const armBest = armorPick(SM.data.armor.filter((a) => (rank === "all" || a.rank === "low") && (a.craft.length || ownA.has(a.name))), kind, ex.attacks);
   const why = (l) => l.map(([c, t]) => `<span class="eq-why ${c}">${esc(t)}</span>`).join("");
   const wCard = (x, i) => {
@@ -121,9 +121,9 @@ function equipTab(r, g) {
   const threats = new Set(ex.attacks.flatMap((a) => Object.keys(EQ_THREAT[a]?.[1] || {})));
   const aTable = (A, craftable) => `<table class="g-table eq-arm"><tbody>${SLOTS.map(([s, l]) => { const a = A.pick[s]; if (!a) return `<tr><td>${l}</td><td colspan="3" class="g-note">nothing owned</td></tr>`;
     const c = craftable && !ownA.has(a.name) ? smCost([{ mats: a.craft, z: a.craftZ }], inv.have) : null;
-    return `<tr><td>${l}</td><td><b>${esc(a.name)}</b> ${rar(a.rarity)}<div class="g-note">${esc(a.skills.join(", ") || "no skills")}${A.res.map(([k]) => ` · <span class="eq-res${(a.res?.[k] || 0) < 0 ? " neg" : ""}" title="${ELEM[k].label} resistance">${elemIcon(k, "s")}${signed(a.res?.[k] || 0)}</span>`).join("")}</div>${c ? `<div class="sm-mats">${c.mats.map(matChip).join("")}</div>` : ""}</td><td class="n">${a.defense}</td>
+    return `<tr><td>${l}</td><td><b>${esc(a.name)}</b> ${rar(a.rarity)}${a.level ? ` <span class="g-note">Lv ${a.level}</span>` : ""}<div class="g-note">${esc(a.skills.join(", ") || "no skills")}${A.res.map(([k]) => ` · <span class="eq-res${(a.res?.[k] || 0) < 0 ? " neg" : ""}" title="${ELEM[k].label} resistance">${elemIcon(k, "s")}${signed(a.res?.[k] || 0)}</span>`).join("")}</div>${c ? `<div class="sm-mats">${c.mats.map(matChip).join("")}</div>` : ""}</td><td class="n">${a.defense}</td>
       ${craftable ? `<td>${c ? pct(c.completion) + pinBtn(a.name) : `<span class="sm-ready">Owned</span>`}</td>` : ""}</tr>`; }).join("")}</tbody></table>
-    <div class="eq-sum"><span><b>${A.def}</b> defense</span>${A.res.map(([k, v]) => `<span class="eq-res${v < 0 ? " neg" : ""}" title="About ${Math.abs(v)}% ${v < 0 ? "more" : "less"} ${ELEM[k].label.toLowerCase()} damage. 20 or more also stops the blight.">${elemIcon(k, "s")} <b>${signed(v)}</b> ${ELEM[k].label} res${v >= 20 ? " · no blight" : ""}</span>`).join("")}
+    <div class="eq-sum"><span><b>${A.def}</b> defense${craftable ? " at level 1" : ""}</span>${A.res.map(([k, v]) => `<span class="eq-res${v < 0 ? " neg" : ""}" title="About ${Math.abs(v)}% ${v < 0 ? "more" : "less"} ${ELEM[k].label.toLowerCase()} damage. 20 or more also stops the blight.">${elemIcon(k, "s")} <b>${signed(v)}</b> ${ELEM[k].label} res${v >= 20 ? " · no blight" : ""}</span>`).join("")}
       ${A.levels.filter(([n]) => A.worth[n]).slice(0, 7).map(([n, v]) => `<span class="eq-why ${threats.has(n) ? "good" : ""}">${esc(n)} ${Math.min(v, EQ_MAX[n] || 3)}</span>`).join("")}</div>
     ${A.res.some(([, v]) => v < 0) ? `<p class="g-note">${craftable ? "This set" : "Of what you own, this set"} is weak to ${A.res.filter(([, v]) => v < 0).map(([k]) => ELEM[k].label.toLowerCase()).join(" and ")}, but still comes out best: its defense and skills make up for it.</p>` : ""}`;
   return `
@@ -137,7 +137,7 @@ function equipTab(r, g) {
       <section><h3 class="g-h">Best to craft <span class="seg"><button data-eqrank="low" class="${rank === "low" ? "on" : ""}">Low rank</button><button data-eqrank="all" class="${rank === "all" ? "on" : ""}">Whole game</button></span></h3>
         ${craft.map(wCard).join("")}${aTable(armBest, true)}</section>
     </div>
-    <p class="g-note">The bar under each weapon splits its estimated damage per hit into attack and element after the monster's hitzones. Compare the numbers within one weapon type only. Estimates: weapons by raw, sharpness, affinity, element and status against the three best parts; armor by base defense, resistance to this monster's attacks and useful skills. Set bonuses, weapon skills, charms, decorations and armor upgrade levels are not counted${rank === "all" ? ", and Artian weapons only with their base stats" : ""}. ★ Target puts a piece on the Smithy farm list.</p>`;
+    <p class="g-note">The bar under each weapon splits its estimated damage per hit into attack and element after the monster's hitzones. Compare the numbers within one weapon type only. Estimates: weapons by raw, sharpness, affinity, element and status against the three best parts; armor by defense (your own with its upgrades, the craft list at level 1), resistance to this monster's attacks and useful skills. Set bonuses, weapon skills, charms, decorations and armor upgrade levels are not counted${rank === "all" ? ", and Artian weapons only with their base stats" : ""}. ★ Target puts a piece on the Smithy farm list.</p>`;
 }
 $("gDetail").addEventListener("click", (e) => {
   const k = e.target.closest("[data-eqrank]"), p = e.target.closest("[data-pin]");
