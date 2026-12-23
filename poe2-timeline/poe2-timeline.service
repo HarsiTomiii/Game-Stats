@@ -1,0 +1,11 @@
+# Change the two paths if you put the folder somewhere else (%h = your home folder).
+[Unit]
+Description=PoE2 live timeline (reads the game log, serves http://127.0.0.1:8642)
+
+[Service]
+WorkingDirectory=%h/game-stats/poe2-timeline
+ExecStart=/usr/bin/python3 -I -u "%h/game-stats/poe2-timeline/server.py"
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

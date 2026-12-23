@@ -1,0 +1,54 @@
+MH Wilds Timeline for Windows
+=============================
+
+A page in your browser that follows Monster Hunter Wilds while you play: hunts, damage, kills, loot,
+field guide, heat map. Everything stays on your PC. Python is included, nothing gets installed on Windows.
+
+
+FIRST TIME
+----------
+1. Unzip the whole folder to a place you can write to, for example Documents or D:\Games.
+   Not "Program Files", and not straight from inside the zip.
+2. Double-click "Start MH Wilds Timeline.bat". A small window opens, then the page in your browser.
+   The very first time it downloads the monster database (about 10 MB) before the page opens.
+   Windows may say "Windows protected your PC", because the file is not signed.
+   Click "More info" -> "Run anyway" if you trust where you got this folder.
+3. Close the game. On the page, click "Game setup" -> "Install REFramework".
+   This downloads REFramework (the mod loader most Wilds mods use) from its official GitHub page and
+   installs the script that records your hunts.
+4. Same panel: "Download game art" (about 60 MB) for monster pictures and icons. Then reload the page.
+5. Start the game. The first start takes longer. When REFramework's menu shows up (Insert key opens and
+   closes it), it works. Hunts appear on the page by themselves.
+
+
+EVERY TIME
+----------
+Start the .bat file and play. The order does not matter: the script in the game records on its own, and the
+page reads everything it missed the next time you start it.
+
+Stop: "Quit" on the page, or close the small window.
+
+Start with Windows (optional): press Windows+R, type  shell:startup  and press Enter. Put a shortcut to
+"Start MH Wilds Timeline.bat" in the folder that opens.
+
+
+IF SOMETHING IS WRONG
+---------------------
+- "Game not found": open "Start MH Wilds Timeline.bat" with Notepad; the folder can be set at the top.
+- The page does not open: go to  http://127.0.0.1:8643  yourself.
+- The game does not start after a game update: REFramework often needs a new version first. Close the game,
+  then "Game setup" -> "Update REFramework". Or "Remove REFramework": your hunts are kept.
+- An antivirus program blocks dinput8.dll: that is REFramework. Mod loaders are sometimes reported by
+  mistake. It is your choice whether to allow it.
+
+
+UPDATE
+------
+Stop the page and unzip the new version over the old folder. Your recorded hunts are not in the zip, so they
+are not overwritten. After that: "Game setup" -> "Update timeline script", if the button is there.
+
+
+REMOVE
+------
+Close the game, "Game setup" -> "Remove REFramework", "Quit", then delete this folder.
+Your recorded hunts are in  data\events  after that; copy them first if you want to keep them.

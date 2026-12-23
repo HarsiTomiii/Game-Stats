@@ -1,0 +1,11 @@
+# Change the two paths if you put the folder somewhere else (%h = your home folder).
+[Unit]
+Description=MH Wilds live timeline (reads the REFramework script's events, serves http://127.0.0.1:8643)
+
+[Service]
+WorkingDirectory=%h/game-stats/mhwilds-timeline
+ExecStart=/usr/bin/python3 -I -u "%h/game-stats/mhwilds-timeline/server.py"
+Restart=on-failure
+
+[Install]
+WantedBy=default.target

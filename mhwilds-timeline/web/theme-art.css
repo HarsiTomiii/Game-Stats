@@ -1,0 +1,114 @@
+/* Game-art layer: ornaments from the official MH Wilds site (downloaded by fetch_assets.py into assets/ui).
+   Loaded last; if the files are missing the plain theme underneath still works. */
+
+/* panels: ornate sand corners on top, plain L corners at the bottom, faint rule in between */
+.frame {
+  border-color: rgba(205, 187, 148, .16);
+  background:
+    url(assets/ui/corner-big-tl.png) left -3px top -3px / 100px auto no-repeat,
+    url(assets/ui/corner-big-tr.png) right -3px top -3px / 100px auto no-repeat,
+    url(assets/ui/corner-plain-bl.png) left -2px bottom -2px / 112px auto no-repeat,
+    url(assets/ui/corner-plain-br.png) right -2px bottom -2px / 112px auto no-repeat,
+    linear-gradient(180deg, rgba(26, 22, 17, .92), rgba(14, 12, 9, .94));
+}
+.frame::before, .frame::after { display: none; }
+.tile, .g-tile, .g-el, .g-chip { border-color: rgba(205, 187, 148, .12); }
+
+/* headings: glowing node bullet + sun-node divider running out to the right */
+.section-head h2::before, .g-title::before {
+  width: 16px; height: 16px; transform: none; background: url(assets/ui/bullet.png) center / contain no-repeat; box-shadow: none;
+  filter: drop-shadow(0 0 6px rgba(255, 220, 80, .55));
+}
+.section-head::after { height: 20px; background: url(assets/ui/divider-left.png) right center / auto 20px no-repeat, linear-gradient(90deg, transparent, rgba(205, 187, 148, .35) 30%, rgba(205, 187, 148, .35)) left center / calc(100% - 200px) 1px no-repeat; opacity: .85; }
+.card-head h3::before, .tl-panel h3::before, .g-h::before {
+  content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 8px; vertical-align: -1px; border: 0; transform: none;
+  background: url(assets/ui/bullet.png) center / contain no-repeat; filter: drop-shadow(0 0 4px rgba(255, 220, 80, .5));
+}
+.g-h::before { margin-right: 0; }
+.card-head { padding-bottom: 6px; background: url(assets/ui/title-bar.png) left bottom / 100% 10px no-repeat; }
+
+/* navigation: chevrons as shoulder-key brackets, glowing orb on the active tab */
+.topnav { background: linear-gradient(180deg, rgba(12, 10, 8, .97), rgba(12, 10, 8, .88)), url(assets/ui/divider-wide.png) center bottom / 100% 12px no-repeat; }
+.topnav .tab::before { width: 12px; height: 12px; transform: none; border: 0; background: url(assets/ui/dot.png) center / contain no-repeat; opacity: .55; }
+.topnav .tab.on::before { background: url(assets/ui/bullet.png) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 0 6px rgba(255, 220, 80, .8)); }
+.topnav .key { border: 0; padding: 0 22px; background: url(assets/ui/chevron-l.png) left center / 18px auto no-repeat; }
+.topnav .key:last-child, .topnav .tabs .key + .tab + .tab + .key { background: url(assets/ui/chevron-r.png) right center / 18px auto no-repeat; }
+
+/* hunter crest: sigil glow behind the HR diamond */
+.crest { background: url(assets/ui/sigil.png) center / 120% no-repeat, radial-gradient(circle, #2a2318, #100e0b); }
+
+/* ---------- field guide ---------- */
+.g-list-head { background: url(assets/ui/title-bar.png) left bottom / 100% 10px no-repeat; padding-bottom: 8px; margin-bottom: 6px; }
+.g-class { color: var(--sand); }
+.g-class::after { height: 14px; background: url(assets/ui/divider-left.png) right center / auto 14px no-repeat, linear-gradient(90deg, rgba(205, 187, 148, .25), rgba(205, 187, 148, .25)) left center / calc(100% - 120px) 1px no-repeat; }
+.g-tile { background: radial-gradient(circle at 50% 38%, rgba(70, 56, 36, .45), rgba(16, 13, 10, .85) 70%); }
+.g-tile .mi { display: block; width: 66px; height: 66px; margin: 0 auto 4px; position: relative; }
+.g-tile .mi img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .7)); transition: transform .15s; }
+.g-tile:hover .mi img { transform: scale(1.06); }
+.g-tile.sel .mi::before { content: ""; position: absolute; inset: -18%; background: url(assets/ui/sigil-2.png) center / contain no-repeat; opacity: .55; }
+.g-tile.unseen .mi img { filter: brightness(0) drop-shadow(0 0 1px rgba(205, 187, 148, .55)); opacity: .55; }
+.g-tile.sel { background: radial-gradient(circle at 50% 38%, rgba(120, 84, 30, .5), rgba(30, 22, 12, .9) 70%); }
+.g-kind { display: flex; margin: 0 0 8px; }
+.g-kind button { flex: 1; }
+
+/* detail hero: textured backdrop, rings, the monster render on the right */
+.g-hero {
+  position: relative; min-height: 250px; overflow: hidden; grid-template-columns: 112px minmax(0, 1fr) auto;
+  background:
+    linear-gradient(90deg, rgba(14, 12, 9, .96) 0%, rgba(14, 12, 9, .82) 38%, rgba(14, 12, 9, .25) 75%, rgba(14, 12, 9, .5) 100%),
+    url(assets/ui/hero-bg.png) center / cover no-repeat;
+  border-bottom: 0;
+}
+.g-hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: url(assets/ui/divider-center.png) center / auto 14px no-repeat, linear-gradient(90deg, transparent, rgba(205, 187, 148, .3), transparent) center / 100% 1px no-repeat; }
+.g-hero > * { position: relative; z-index: 2; }
+.g-hero .render { position: absolute; z-index: 1; right: 4%; top: 50%; transform: translateY(-50%); height: 128%; max-width: 62%; object-fit: contain;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .8)); pointer-events: none; animation: gRender .5s ease-out; }
+.g-hero .render.icon { height: 92%; opacity: .9; }
+.g-hero .ring { position: absolute; z-index: 0; right: -40px; top: -60px; width: 330px; opacity: .35; pointer-events: none; }
+@keyframes gRender { from { opacity: 0; transform: translate(30px, -50%); } to { opacity: 1; transform: translate(0, -50%); } }
+.g-hero .mi { width: 104px; height: 104px; position: relative; }
+.g-hero .mi::before { content: ""; position: absolute; inset: -22%; background: url(assets/ui/sigil.png) center / contain no-repeat; opacity: .5; }
+.g-hero .mi img { position: relative; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .8)); }
+.g-hero { grid-template-columns: 112px minmax(0, 1fr); }
+.g-hero .big { text-align: left; margin-top: 12px; display: flex; align-items: baseline; gap: 10px; }
+.g-hero .big .n { font-size: 40px; text-shadow: 0 2px 10px rgba(0, 0, 0, .9); }
+.g-hero .render { right: 2%; height: 118%; max-width: 56%; top: 54%; }
+.mi.op img, .render.op { mix-blend-mode: lighten; }
+.g-tile.unseen .mi.op img { mix-blend-mode: normal; }
+.g-hero h1 { text-shadow: 0 2px 10px rgba(0, 0, 0, .9), 0 0 26px rgba(243, 197, 107, .15); }
+.g-stats { background: rgba(10, 9, 7, .5); }
+.g-tabs button.on::before { content: ""; position: absolute; left: 50%; bottom: -7px; width: 12px; height: 12px; margin-left: -6px; background: url(assets/ui/bullet.png) center / contain no-repeat; filter: drop-shadow(0 0 5px rgba(255, 220, 80, .8)); z-index: 1; }
+
+/* game icons: elements/status and tinted item glyphs */
+.gi { width: 30px; height: 30px; object-fit: contain; vertical-align: middle; }
+.gi.s { width: 18px; height: 18px; }
+.ico.gl { position: relative; width: 24px; height: 24px; }
+.ico.gl i { position: absolute; inset: 0; background: var(--c, #ccc); -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat; }
+.ico.gl img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; mix-blend-mode: multiply; }
+
+.mon-list .nm a { display: inline-flex; align-items: center; gap: 7px; }
+.mon-ico { width: 24px; height: 24px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+.live-panel, .hunter-panel { padding-top: 20px; }
+
+/* hero inner wrapper keeps the grid layout; picture can be enlarged */
+.g-hero-in { display: contents; }
+.g-hero .render { pointer-events: auto; cursor: zoom-in; }
+.g-zoom { position: absolute; z-index: 3; right: 14px; bottom: 18px; background: rgba(10, 9, 7, .7); border: 1px solid rgba(205, 187, 148, .35); color: var(--sand);
+  font: 500 11px var(--display); letter-spacing: .18em; text-transform: uppercase; padding: 5px 10px; cursor: pointer; }
+.g-zoom:hover { box-shadow: var(--glow); color: var(--ember-hi); border-color: var(--ember); }
+/* not hunted yet: shadow art (no spoiler of the look) */
+.g-hero.shadow .render, .g-lightbox img.shadow { filter: brightness(0) drop-shadow(0 0 2px rgba(205, 187, 148, .45)) drop-shadow(0 0 18px rgba(240, 160, 48, .18)); mix-blend-mode: normal; }
+.g-hero.shadow .render { opacity: .85; cursor: help; }
+.g-hero.shadow .mi img, .g-tile.shadow .mi img { filter: brightness(0) drop-shadow(0 0 1px rgba(205, 187, 148, .55)); mix-blend-mode: normal; }
+.g-hero.shadow .mi::before { opacity: .25; }
+.g-tile.shadow:not(.unseen) .mi img { opacity: .8; }
+/* popup */
+.g-lightbox { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(5, 4, 3, .88); backdrop-filter: blur(4px); cursor: zoom-out; animation: gFade .2s ease-out; }
+.g-lightbox figure { margin: 0; padding: 26px 30px 16px; max-width: 92vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center;
+  background: radial-gradient(ellipse at 50% 40%, rgba(70, 54, 32, .5), transparent 70%), url(assets/ui/hero-bg.png) center / cover; }
+.g-lightbox img { max-width: 86vw; max-height: 80vh; object-fit: contain; filter: drop-shadow(0 14px 30px rgba(0, 0, 0, .85)); }
+.g-lightbox img.op { mix-blend-mode: lighten; }
+.g-lightbox figcaption { margin-top: 10px; font: 500 13px var(--display); letter-spacing: .14em; text-transform: uppercase; color: var(--sand); display: flex; gap: 14px; align-items: baseline; }
+.g-lightbox figcaption b { color: var(--text); font-weight: 500; font-size: 16px; letter-spacing: .2em; }
+.g-lightbox figcaption span { color: var(--muted); font-size: 11px; letter-spacing: .1em; }
+@keyframes gFade { from { opacity: 0; } to { opacity: 1; } }

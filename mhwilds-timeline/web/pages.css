@@ -1,0 +1,54 @@
+/* Map view, Heat Map, Endemic Life and the Equipment tab. */
+.mv { position: relative; overflow: hidden; cursor: grab; touch-action: none; user-select: none; border: 1px solid var(--line-soft); background: radial-gradient(circle at 50% 45%, #1b1712, #0c0a08 75%); }
+.mv.drag { cursor: grabbing; }
+.mv-in { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.mv-in img, .mv-in canvas { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
+.mv-in img { opacity: .8; }
+.mv-btns { position: absolute; right: 10px; top: 10px; display: flex; flex-direction: column; gap: 4px; z-index: 2; }
+.mv-btns button { width: 28px; height: 28px; background: rgba(12, 10, 8, .85); color: var(--sand); border: 1px solid var(--line); cursor: pointer; font-size: 15px; }
+.mv-btns button:hover { color: var(--ember-hi); border-color: var(--ember); }
+.pin { position: absolute; transform: translate(-50%, -50%) scale(var(--inv, 1)); font: 600 13px/1 var(--display); color: var(--text); text-shadow: 0 0 3px #000, 0 0 3px #000, 0 1px 2px #000; }
+.pin.area { opacity: .85; pointer-events: none; }
+.pin.camp { color: #9ec8ef; font-size: 11px; }
+.pin.mark { font-size: 15px; } .pin.slay, .pin.capture { color: #fff; } .pin.cart { color: #ff8a73; }
+.pin.spawn { width: 11px; height: 11px; border-radius: 50%; background: var(--ember); border: 2px solid #14110d; }
+.heat { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; padding: 20px 26px 0; align-items: start; }
+.h-main { padding: 16px 20px 18px; }
+.h-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-bottom: 10px; }
+.h-bar .g-title { margin: 0 auto 0 0; }
+.h-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.h-tabs button { background: none; border: 1px solid var(--line-soft); color: var(--muted); font: 500 13px var(--display); letter-spacing: .06em; padding: 5px 12px; cursor: pointer; }
+.h-tabs button.on { color: var(--ember-hi); border-color: var(--ember); box-shadow: var(--glow); }
+.h-tabs small { color: var(--sand-dim); margin-left: 4px; }
+.h-wrap { position: relative; }
+#hMap { height: max(420px, calc(100vh - 270px)); }
+.h-tip { position: absolute; z-index: 3; pointer-events: none; background: rgba(12, 10, 8, .94); border: 1px solid var(--line); padding: 5px 9px; font-size: 12.5px; white-space: nowrap; }
+.h-empty { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); max-width: 560px; width: 80%; background: rgba(12, 10, 8, .92); border: 1px solid var(--line); padding: 10px 16px; font-size: 13px; color: var(--muted); text-align: center; }
+.h-empty b { color: var(--text); }
+.h-foot { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 10px; font-size: 12px; color: var(--muted); min-height: 16px; }
+.h-legend { display: flex; align-items: center; gap: 8px; } .h-legend i { width: 160px; height: 9px; }
+.h-side { padding: 16px 18px; } .h-side .g-title:not(:first-child) { margin-top: 20px; }
+.h-key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11.5px; color: var(--muted); margin: 6px 0 8px; } .h-key i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; }
+.h-row { margin: 7px 0; } .h-rl { display: flex; justify-content: space-between; font-size: 13px; } .h-rl b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.h-stack { display: flex; gap: 2px; height: 8px; margin-top: 3px; min-width: 3px; } .h-stack i { border-radius: 1px; min-width: 2px; } .h-stack i:last-child { border-radius: 1px 4px 4px 1px; }
+.lf-rare { position: absolute; left: 6px; top: 4px; color: var(--ember-hi); font-size: 11px; z-index: 1; }
+.lf-hero { min-height: 170px; } .lf-hero .mi, .lf-hero .med { flex: none; }
+.lf-hero.shadow .mi img { filter: brightness(0) drop-shadow(0 0 1px rgba(205, 187, 148, .5)); }
+.lf-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); } .lf-stats .v { font-size: 17px; }
+.lf-sts { margin-left: auto; } .lf-map { height: 460px; margin-top: 8px; }
+#lfLoc { background: rgba(12, 10, 8, .9); border: 1px solid var(--line); color: var(--text); padding: 4px 6px; font: 13px var(--sans); }
+.eq-head { display: grid; grid-template-columns: 1fr auto auto; gap: 10px 26px; align-items: start; }
+.eq-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-bottom: 14px; }
+.eq-cols .g-h .seg { margin-left: auto; }
+.eq-w { margin-bottom: 6px; } .eq-w.alt { padding: 6px 12px; gap: 3px; opacity: .85; } .eq-w.alt .atk { font-size: 15px; }
+.eq-pow { margin-left: auto; color: var(--text); font: 500 15px var(--display); }
+.eq-why { display: inline-block; font-size: 12px; border: 1px solid var(--line-soft); padding: 1px 7px; margin: 0 4px 4px 0; color: var(--muted); }
+.eq-why.good { border-color: rgba(143, 184, 106, .5); color: #b5d598; } .eq-why.bad { border-color: rgba(217, 84, 63, .5); color: #ec8a78; }
+.eq-arm { margin-top: 12px; } .eq-arm td { vertical-align: top; } .eq-arm .sm-pct { width: 74px; margin-bottom: 4px; } .eq-arm .sm-mats { margin-top: 4px; }
+.eq-sum { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: 12.5px; color: var(--muted); padding-top: 8px; } .eq-sum b { color: var(--text); font-weight: 500; } .eq-sum .eq-why { margin: 0; } .eq-sum img { width: 16px; height: 16px; vertical-align: -3px; }
+@media (max-width: 1250px) { .heat, .eq-cols { grid-template-columns: 1fr; } .eq-head { grid-template-columns: 1fr; } }
+.eq-arm .sm-mat > span:not(.ico) { display: none; } /* icon + count; the name is in the tooltip */
+.eq-split { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 12px; color: var(--muted); }
+.eq-bar { flex: 0 0 100%; display: flex; gap: 2px; height: 6px; } .eq-bar i { border-radius: 1px; min-width: 2px; } .eq-bar i:last-child { border-radius: 1px 4px 4px 1px; }
+.eq-split span > i { display: inline-block; width: 8px; height: 8px; margin-right: 5px; } .eq-split b { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; } .eq-split .tot { margin-left: auto; }
+.eq-split i.raw { background: #cdbb94; } .eq-split i.el { background: #e76624; } .eq-split i.bonus { background: #338ced; }

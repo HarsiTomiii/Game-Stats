@@ -1,0 +1,22 @@
+# personal data: recorded hunts, histories, key counts, settings (may hold a Home Assistant webhook address)
+mhwilds-timeline/data/*
+!mhwilds-timeline/data/life.json
+!mhwilds-timeline/data/monster-extra.json
+poe2-timeline/data/
+
+# downloaded game art and maps drawn from game files: not ours to publish, the tools fetch or make them
+mhwilds-timeline/web/assets/*
+!mhwilds-timeline/web/assets/maps/
+mhwilds-timeline/web/assets/maps/*
+!mhwilds-timeline/web/assets/maps/maps.json
+
+# the Fontin licence does not allow passing the font on
+poe2-timeline/web/fonts/
+
+# build output and leftovers
+dist/
+__pycache__/
+*.pyc
+*.tmp
+*.part
+.directory

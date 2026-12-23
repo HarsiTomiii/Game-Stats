@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hunter's Log · MH Wilds</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="guide.css">
+<link rel="stylesheet" href="smithy.css">
+<link rel="stylesheet" href="pages.css">
+<link rel="stylesheet" href="theme-art.css">
+</head>
+<body>
+<nav class="topnav">
+  <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#cdbb94" stroke-width="1.2"><path d="M12 2 22 12 12 22 2 12Z"/><path d="M12 6.5 17.5 12 12 17.5 6.5 12Z" stroke="#f0a030"/><path d="M2 12h4.5M17.5 12H22M12 2v4.5M12 17.5V22" opacity=".6"/></svg>Hunter's Log</div>
+  <div class="tabs">
+    <span class="key" title="Q switches to the previous page">Q</span>
+    <button class="tab on" data-page="overview">Overview</button>
+    <button class="tab" data-page="guide">Monster Field Guide</button>
+    <button class="tab" data-page="life">Endemic Life</button>
+    <button class="tab" data-page="smithy">Smithy</button>
+    <button class="tab" data-page="heat">Heat Map</button>
+    <span class="key" title="E switches to the next page">E</span>
+  </div>
+  <div class="nav-right muted" id="navRight"></div>
+</nav>
+
+<div class="page" id="pageOverview">
+<header class="hero">
+  <!-- hunter + lifetime -->
+  <section class="frame hunter-panel">
+    <div class="hunter-top">
+      <div class="crest" id="crest">—</div>
+      <div class="hunter-id">
+        <div class="status"><span id="dot" class="dot"></span><span id="statusText">connecting…</span></div>
+        <h1 id="hunterName">Hunter</h1>
+        <div class="sub" id="hunterSub"></div>
+      </div>
+      <div class="top-btns">
+        <button class="btn ghost small" id="setupBtn" title="REFramework, script, launch options, clean-up">⚙ Game setup</button>
+        <button class="btn ghost small quit" id="quitBtn" title="Stop the dashboard server (the game is not affected)">⏻ Quit</button>
+      </div>
+    </div>
+    <div class="label life-label">Lifetime <span class="muted" id="lifeSince"></span></div>
+    <div class="tiles life-tiles" id="lifeTiles"></div>
+    <div class="label life-label">Large monsters <span class="muted">slain · captured · fastest clear</span></div>
+    <div class="mon-list" id="monList"></div>
+  </section>
+
+  <!-- live -->
+  <section class="frame live-panel">
+    <div class="area">
+      <div class="label" id="liveLabel">Now</div>
+      <div class="zone" id="liveName">—</div>
+      <div class="sub" id="liveSub"></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="loot-line" id="lootLine"></div>
+    <div class="live-lower">
+      <div>
+        <div class="label" id="targetsLabel">Damage by target</div>
+        <div class="targets" id="targets"></div>
+      </div>
+      <div>
+        <div class="label">Latest</div>
+        <ol class="timeline recent" id="recent"></ol>
+      </div>
+    </div>
+    <div class="setup" id="setup" hidden></div>
+  </section>
+</header>
+
+<main>
+  <div class="section-head">
+    <h2>Charts</h2>
+    <div class="seg" id="chartScope">
+      <button data-scope="session" class="on">This session</button>
+      <button data-scope="today">Today</button>
+      <button data-scope="week">7 days</button>
+      <button data-scope="all">All</button>
+    </div>
+  </div>
+  <div class="chart-grid" id="chartGrid"></div>
+
+  <div class="section-head">
+    <h2>Timelines</h2>
+    <div class="seg" id="tlScope">
+      <button data-scope="session" class="on">This session</button>
+      <button data-scope="today">Today</button>
+      <button data-scope="week">7 days</button>
+      <button data-scope="all">All</button>
+    </div>
+    <input id="search" type="search" placeholder="Search…">
+    <label class="live"><input type="checkbox" id="follow" checked> Live</label>
+  </div>
+  <div class="timelines">
+    <section class="frame tl-panel">
+      <h3>Hunts</h3>
+      <div class="chips" id="chipsHunt"></div>
+      <ol class="timeline" id="tlHunt"></ol>
+    </section>
+    <section class="frame tl-panel">
+      <h3>Field &amp; system</h3>
+      <div class="chips" id="chipsSys"></div>
+      <ol class="timeline" id="tlSys"></ol>
+    </section>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+</div>
+
+<!-- monster field guide -->
+<div class="page" id="pageGuide" hidden>
+  <section class="guide">
+    <aside class="frame g-list">
+      <div class="g-list-head">
+        <div class="seg g-kind" id="gKind"><button data-k="large" class="on">Large monsters</button><button data-k="small">Small monsters</button></div>
+        <h2 class="g-title" id="gTitle">Large Monster Field Guide</h2>
+        <div class="g-count" id="gCount"></div>
+        <div class="g-tools">
+          <div class="seg" id="gFilter">
+            <button data-f="all" class="on">All</button><button data-f="hunted">Hunted</button><button data-f="unhunted">Not hunted</button>
+          </div>
+          <input class="g-search" id="gSearch" type="search" placeholder="Search…">
+        </div>
+      </div>
+      <div class="g-scroll" id="gList"></div>
+    </aside>
+    <article class="frame g-detail" id="gDetail"><div class="g-empty">Loading the field guide…</div></article>
+  </section>
+  <p class="foot g-foot" id="gFoot"></p>
+</div>
+
+<!-- smithy: next upgrades and what to farm -->
+<div class="page" id="pageSmithy" hidden>
+  <section class="smithy">
+    <div class="sm-main" id="smMain"></div>
+    <aside class="frame sm-farm" id="smFarm"></aside>
+  </section>
+  <p class="foot g-foot">Weapons, armor and materials: wilds.mhdb.io. Hunts per material are estimates from the drop chances (3 carves, one reward slot).</p>
+</div>
+
+<!-- endemic life + fishing -->
+<div class="page" id="pageLife" hidden>
+  <section class="guide">
+    <aside class="frame g-list">
+      <div class="g-list-head">
+        <div class="seg g-kind" id="lfKind"><button data-k="life" class="on">Endemic life</button><button data-k="fish">Fishing</button></div>
+        <h2 class="g-title" id="lfTitle">Endemic Life</h2>
+        <div class="g-count" id="lfCount"></div>
+        <div class="g-tools">
+          <div class="seg" id="lfFilter"><button data-f="all" class="on">All</button><button data-f="caught">Caught</button><button data-f="missing">Missing</button></div>
+          <select id="lfLoc"><option value="">All locales</option><option>Windward Plains</option><option>Scarlet Forest</option><option>Oilwell Basin</option><option>Iceshard Cliffs</option><option>Ruins of Wyveria</option></select>
+          <input class="g-search" id="lfSearch" type="search" placeholder="Search…">
+        </div>
+      </div>
+      <div class="g-scroll" id="lfList"></div>
+    </aside>
+    <article class="frame g-detail" id="lfDetail"><div class="g-empty">Loading…</div></article>
+  </section>
+  <p class="foot g-foot">Notes and spawn points: the game's own data (github.com/c-ola/wildsmap, Monster Hunter Wiki). Season and time of day: Game8 and a Steam fishing guide, so treat them as a guide.</p>
+</div>
+
+<!-- heat map: where the time goes -->
+<div class="page" id="pageHeat" hidden>
+  <section class="heat">
+    <div class="frame h-main">
+      <div class="h-bar"><h2 class="g-title">Where you spend your time</h2>
+        <div class="seg" id="hMode"><button data-m="out">Out of camp</button><button data-m="quest">On quests</button><button data-m="field">Exploring</button><button data-m="all">Everything</button></div>
+        <div class="seg" id="hScope"><button data-s="session">This session</button><button data-s="today">Today</button><button data-s="week">7 days</button><button data-s="all">All</button></div></div>
+      <div class="h-tabs" id="hTabs"></div>
+      <div class="h-wrap"><div id="hMap"></div><div class="h-tip" id="hTip" hidden></div><div class="h-empty" id="hEmpty" hidden></div></div>
+      <div class="h-foot"><div class="h-legend" id="hLegend"></div><span>▲ camp</span><span>✕ slain</span><span>◎ captured</span><span>☠ carted</span><span>wheel to zoom, drag to move</span></div>
+    </div>
+    <aside class="frame h-side" id="hSide"></aside>
+  </section>
+  <p class="foot g-foot">Standing still for more than 2 minutes is not counted. Map drawn from the game's 3D map (github.com/c-ola/wildsmap).</p>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-inner frame">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <div class="modal-controls" id="modalControls"></div>
+      <button class="btn ghost" id="modalClose" title="Close (Esc)">✕</button>
+    </div>
+    <div class="modal-chart" id="modalChart"></div>
+    <div class="modal-extra" id="modalExtra"></div>
+  </div>
+</div>
+
+<!-- game setup: REFramework, script, launch options, clean-up -->
+<dialog id="setupDlg" class="frame">
+  <div class="dlg-head"><h2>Game setup</h2><button class="btn ghost small" id="setupClose">✕</button></div>
+  <div id="setupBody">Loading…</div>
+</dialog>
+
+<script src="vendor/echarts.min.js"></script>
+<script src="app.js"></script>
+<script src="guide.js"></script>
+<script src="smithy.js"></script>
+<script src="mapview.js"></script>
+<script src="heatmap.js"></script>
+<script src="life.js"></script>
+<script src="equip.js"></script>
+<script>openFromHash();</script>
+</body>
+</html>

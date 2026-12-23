@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoE2 Timeline</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar">
+  <label>Character <select id="charSel"><option value="all">All characters</option></select></label>
+  <span class="muted">Shows only this character's lifetime stats, charts and timelines</span>
+</div>
+<header class="hero">
+  <!-- character + lifetime stats -->
+  <section class="frame char-panel">
+    <div class="char-top">
+      <div class="portrait"><img id="portrait" alt=""></div>
+      <div class="char-id">
+        <div class="status"><span id="dot" class="dot"></span><span id="statusText">connecting…</span></div>
+        <h1 id="charName">—</h1>
+        <div class="sub" id="charSub"></div>
+      </div>
+    </div>
+    <div class="label life-label">Lifetime <span class="muted" id="lifeSince"></span></div>
+    <div class="tiles life-tiles" id="lifeTiles"></div>
+    <div class="life-note" id="lifeNote"></div>
+    <div class="label life-label">Characters</div>
+    <div class="life-chars" id="lifeChars"></div>
+  </section>
+
+  <!-- live status -->
+  <section class="frame live-panel">
+    <div class="area">
+      <div class="label">Current area</div>
+      <div class="zone" id="zoneName">—</div>
+      <div class="sub" id="zoneSub"></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="live-lower">
+      <div>
+        <div class="label">Skill bar <span class="muted" style="text-transform:none;letter-spacing:0">· uses this session</span></div>
+        <div class="skill-bar" id="skillBar"></div>
+        <div class="input-note" id="inputNote"></div>
+      </div>
+      <div>
+        <div class="label">Session highlights</div>
+        <ol class="timeline recent" id="recent"></ol>
+      </div>
+    </div>
+  </section>
+</header>
+
+<main>
+  <div class="section-head">
+    <h2>Charts</h2>
+    <div class="seg" id="chartScope">
+      <button data-scope="session" class="on">This session</button>
+      <button data-scope="today">Today</button>
+      <button data-scope="week">7 days</button>
+      <button data-scope="all">All</button>
+    </div>
+  </div>
+  <div class="chart-grid" id="chartGrid"></div>
+
+  <div class="section-head">
+    <h2>Timelines</h2>
+    <div class="seg" id="tlScope">
+      <button data-scope="session" class="on">This session</button>
+      <button data-scope="today">Today</button>
+      <button data-scope="week">7 days</button>
+      <button data-scope="all">All</button>
+    </div>
+    <input id="search" type="search" placeholder="Search…">
+    <label class="live"><input type="checkbox" id="follow" checked> Live</label>
+  </div>
+  <div class="timelines">
+    <section class="frame tl-panel">
+      <h3>Game</h3>
+      <div class="chips" id="chipsGame"></div>
+      <ol class="timeline" id="tlGame"></ol>
+    </section>
+    <section class="frame tl-panel">
+      <h3>Chat &amp; system</h3>
+      <div class="chips" id="chipsChat"></div>
+      <ol class="timeline" id="tlChat"></ol>
+    </section>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+
+<!-- fullscreen chart -->
+<div class="modal" id="modal" hidden>
+  <div class="modal-inner frame">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <div class="modal-controls" id="modalControls"></div>
+      <button class="btn ghost" id="modalClose" title="Close (Esc)">✕</button>
+    </div>
+    <div class="modal-chart" id="modalChart"></div>
+    <div class="modal-extra" id="modalExtra"></div>
+  </div>
+</div>
+
+<!-- name skill slots -->
+<dialog id="slotDlg" class="frame">
+  <form method="dialog" id="slotForm">
+    <h2>Name your skill slots</h2>
+    <p class="muted">Keys come from your game settings. The game does not save which skill sits on which slot, so pick it once here.
+      Press counts help: use a skill in game a few times and its row goes up.</p>
+    <p class="muted" id="slotHint"></p>
+    <div id="slotRows" class="slot-rows"></div>
+    <datalist id="gemList"></datalist>
+    <div class="dlg-actions">
+      <span></span><span></span>
+      <button value="cancel" class="btn ghost">Cancel</button>
+      <button type="submit" class="btn">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="vendor/echarts.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

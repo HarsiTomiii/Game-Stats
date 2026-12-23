@@ -1,0 +1,6 @@
+# PoE2 dashboard: let the logged-in desktop user read the Compx 2.4G keyboard receivers,
+# so the dashboard can count key presses (totals only, only while the game has focus).
+# Same mechanism (uaccess) that already gives access to the Logitech G604 mouse.
+# Remove with: sudo rm /etc/udev/rules.d/71-poe2-timeline-keyboard.rules && sudo udevadm control --reload && sudo udevadm trigger -s input
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="3554", ATTRS{idProduct}=="fa09", TAG+="uaccess"
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="25a7", ATTRS{idProduct}=="fa70", TAG+="uaccess"
