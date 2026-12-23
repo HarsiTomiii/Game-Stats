@@ -240,24 +240,32 @@ MHOVERLAY, MHWilds Discord Rich Presence, HudController, MHWs-MIGGA, Ascendance 
 Season and time of day of endemic life: Game8 and a Steam fishing guide. Monster attacks (`data/monster-extra.json`): github.com/preschian/mhwilds-companion.
 [Apache ECharts](https://echarts.apache.org/) (Apache-2.0) is vendored in `web/vendor`.
 
-## Images
+# Images
 
-# Overview
+## Overview
+General statistics and timeline
 <img width="1425" height="2413" alt="image" src="https://github.com/user-attachments/assets/54b56959-0c9a-4a71-9989-7206db8f5234" />
 
-# Monster Field Guide
+## Monster Field Guide
+Almost the same as ingame, general info and tracking
 <img width="1425" height="2413" alt="image" src="https://github.com/user-attachments/assets/52c820ce-b6b1-49cc-9364-a7672ec25293" />
+Equipment - Showing what weapon and armor would go best against the monster and what would be the best to craft
 <img width="964" height="1741" alt="image" src="https://github.com/user-attachments/assets/b5a0f22d-c627-4dce-856c-582718f10d1a" />
+Hunting Log - What and when killed, how long it took, what size
 <img width="964" height="1741" alt="image" src="https://github.com/user-attachments/assets/929697d9-6f7e-4b0c-a330-f1a9fde0f086" />
+My Loot - What you looted from the monster, how many etc.
 <img width="964" height="1741" alt="image" src="https://github.com/user-attachments/assets/72e874c9-e91e-4afd-8988-c32412635daa" />
 
-# Endemic Life
+## Endemic Life
+Where to find them, how many you found, how many you killed
 <img width="1425" height="2413" alt="image" src="https://github.com/user-attachments/assets/1a12c8be-0f9d-4d72-a06c-77c0536488ec" />
 
-# Smithy
+## Smithy
+What would be the next best item to craft, what monster to hunt for it, how much material you are missing.
 <img width="1425" height="2413" alt="image" src="https://github.com/user-attachments/assets/071eac8c-3dae-4381-90d0-4fd9528acdcc" />
 
-# Heat Map
+## Heat Map
+Where you've been, how much.
 <img width="1425" height="2413" alt="image" src="https://github.com/user-attachments/assets/2b8ff088-8dd1-4e71-94b2-7f94ce2b91e1" />
 
 
