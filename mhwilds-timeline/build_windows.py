@@ -61,6 +61,7 @@ def main():
     with zipfile.ZipFile(out + ".part", "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for f in FILES + [f"data/{d}" for d in DATA + (DATABASE if args.with_art else [])] + list(web_files(args.with_art)):
             z.write(os.path.join(HERE, f), f"{TOP}/{f}")
+        z.write(os.path.join(HERE, "..", "LICENSE"), f"{TOP}/LICENSE.txt")
         for f in sorted(os.listdir(os.path.join(HERE, "windows"))):   # .bat and .txt need Windows line ends
             with open(os.path.join(HERE, "windows", f), encoding="utf-8", newline=None) as fh:
                 text = fh.read()

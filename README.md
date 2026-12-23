@@ -17,12 +17,13 @@ suggestions per monster, endemic life and a heat map of where you have been.
 [REFramework](https://github.com/praydog/REFramework), the mod loader most Wilds mods use. The script only
 reads from the game and changes nothing. Mods are at your own risk; the page can remove everything again.
 
-**Windows:** download `MH-Wilds-Timeline-Windows.zip` from [Releases](../../releases), unzip it, start
+**Windows:** download [MH-Wilds-Timeline-Windows.zip](https://github.com/HarsiTomiii/Game-Stats/releases/latest/download/MH-Wilds-Timeline-Windows.zip)
+(all versions: [Releases](https://github.com/HarsiTomiii/Game-Stats/releases)), unzip it, start
 `Start MH Wilds Timeline.bat` and follow `READ ME FIRST.txt`. Python is included.
 
 **Linux:**
 
-    git clone https://github.com/HarsiTomiii/game-stats.git ~/game-stats
+    git clone https://github.com/HarsiTomiii/Game-Stats.git ~/game-stats
     cd ~/game-stats/mhwilds-timeline
     ./run.sh
 
@@ -54,5 +55,10 @@ game data, art and REFramework, and PoE2 to import a build you paste as a link.
 - Map positions: [wildsmap](https://github.com/c-ola/wildsmap); quest target reads: [HunterPie_Analytics](https://github.com/Diegoeyza/HunterPie_Analytics)
 - PoE2 data: [RePoE](https://repoe-fork.github.io/poe2/), [poe2wiki](https://www.poe2wiki.net/)
 - Charts: [Apache ECharts](https://echarts.apache.org/) (Apache-2.0). Fonts: Fira Sans, Noto Serif (OFL)
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). Not covered by it: the bundled fonts and ECharts (own licences, see
+above), and game names, texts and data (`mhwilds-timeline/data`, `maps.json`), which belong to their owners.
 
 Fan project, not connected to Capcom or Grinding Gear Games. Game names, texts and art belong to them.
