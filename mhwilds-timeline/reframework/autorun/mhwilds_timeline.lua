@@ -4,7 +4,7 @@
 -- Every hook and read is guarded: a name the game renamed disables that one stat and is
 -- logged as an "err" event (shown on the dashboard) instead of breaking the script.
 
-local VERSION = "0.5.1"
+local VERSION = "0.5.2"
 local DIR = "mhwilds_timeline/"
 local FLUSH_SECS = 5        -- damage buffers -> file
 local MOVE_SECS = 10        -- distance buffer -> file
@@ -452,6 +452,7 @@ hook("app.cQuestFailed", "enter()", function() if quest.active then quest.ending
 
 -- ------------------------------------------------------------ polling
 local enemies = {}   -- context address -> {done = bool}
+local log_soon = 0    -- until this time the game's hunt log is read every 5 s (after a large kill) instead of every 60 s
 
 kill_poll = function()
     local em_mgr = sdk.get_managed_singleton("app.EnemyManager")
@@ -504,6 +505,7 @@ kill_poll = function()
                                         st = here.st, x = coord(here.x), y = coord(here.y), z = coord(here.z),
                                         crown = ({ [1] = "mini", [2] = "silver", [3] = "gold" })[crown] })
                                 status.counts.kills = status.counts.kills + 1
+                                log_soon = os.clock() + 90
                             else
                                 write({ e = "kill", name = name, large = false })
                                 status.counts.small = status.counts.small + 1
@@ -1077,7 +1079,7 @@ re.on_frame(function()
     if c - timers.flush >= FLUSH_SECS then timers.flush = c; try("flush", flush_damage); try("loot", flush_loot) end
     if c - timers.move >= MOVE_SECS then timers.move = c; try("move", flush_move) end
     if c - timers.hb >= HB_SECS then timers.hb = c; write({ e = "hb" }) end
-    if hunter_seen.name and c - timers.log >= 60 then timers.log = c; try("huntlog", hunt_log) end
+    if hunter_seen.name and c - timers.log >= (c < log_soon and 5 or 60) then timers.log = c; try("huntlog", hunt_log) end
     if c - timers.heat >= HEAT_SECS then timers.heat = c; try("heat", flush_heat) end
     if hunter_seen.name and c - timers.life >= 20 then timers.life = c; try("life", life_poll) end
     if hunter_seen.name and c - timers.gear >= 60 then timers.gear = c; try("gear", gear_poll) end

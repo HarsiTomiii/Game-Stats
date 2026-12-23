@@ -1266,6 +1266,7 @@ def make_handler(tl, web_dir):
                                   serverTime=iso(time.time()), eventsDir=tl.dir,
                                   scriptInstalled=os.path.exists(os.path.join(GAME_DIR, "reframework", "autorun", "mhwilds_timeline.lua")),
                                   reframework=os.path.exists(os.path.join(GAME_DIR, "dinput8.dll")), projectDir=HERE,
+                                  huntlogTs=(tl.huntlog or {}).get("ts"),
                                   platform="windows" if WINDOWS else "linux"),
                 }
                 body = json.loads(json.dumps(payload))

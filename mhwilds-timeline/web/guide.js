@@ -129,6 +129,9 @@ function guideRows() {
     r.hunted = r.lg ? (r.lg.hunted ?? (r.lg.slain || 0) + (r.lg.captured || 0)) : r.myKills;
     r.captured = r.lg ? r.lg.captured || 0 : mine?.captured || 0;
     r.slain = r.lg ? (r.lg.slain ?? r.hunted - r.captured) : mine?.slain || 0;
+    // a kill the game's log does not show yet (it is read with a delay): count it already
+    const fresh = r.lg && !r.small ? (mine?.kills || []).filter((k) => k.ts > G.huntlog.ts && Date.now() - Date.parse(k.ts) < 180000) : [];
+    for (const k of fresh) { r.hunted++; r[k.how === "capture" ? "captured" : "slain"]++; }
     r.seen = r.lg ? r.lg.state !== "NONE" : !!(mine && (r.myKills || mine.dealt || mine.quests));
     if (r.small) { r.hunted = r.lg ? (r.lg.slain ?? r.lg.hunted ?? 0) : mine?.slain || 0; r.slain = r.hunted; r.captured = 0; r.seen = r.seen || r.hunted > 0; }
     r.crowns = crownsOf(r);
@@ -454,7 +457,12 @@ document.addEventListener("keydown", (e) => {
     e.preventDefault();
   }
 });
-function guideTick() { if (!$("pageGuide").hidden) { guideFetch(false); renderGuide(); } }
+function guideTick() {
+  if ($("pageGuide").hidden) return;
+  const ts = S.state?.huntlogTs;   // the server has a newer hunt log from the game: get it now
+  guideFetch(!!(ts && G.data && ts !== G.huntlog?.ts && Date.now() - G.lastFetch > 3000));
+  renderGuide();
+}
 function openFromHash() {   // called when all page scripts are loaded
   const p = location.hash.slice(1).split("/")[0];
   if (p !== "overview" && PAGES.includes(p)) showPage(p, false);
