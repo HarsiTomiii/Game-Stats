@@ -239,3 +239,26 @@ Hook and type names come from open-source REFramework scripts for MH Wilds (MyHu
 MHOVERLAY, MHWilds Discord Rich Presence, HudController, MHWs-MIGGA, Ascendance Backport).
 Season and time of day of endemic life: Game8 and a Steam fishing guide. Monster attacks (`data/monster-extra.json`): github.com/preschian/mhwilds-companion.
 [Apache ECharts](https://echarts.apache.org/) (Apache-2.0) is vendored in `web/vendor`.
+
+## Images
+
+# Overview
+<img width="1425" height="2413" alt="image" src="https://github.com/user-attachments/assets/54b56959-0c9a-4a71-9989-7206db8f5234" />
+
+# Monster Field Guide
+<img width="1425" height="2413" alt="image" src="https://github.com/user-attachments/assets/52c820ce-b6b1-49cc-9364-a7672ec25293" />
+<img width="964" height="1741" alt="image" src="https://github.com/user-attachments/assets/b5a0f22d-c627-4dce-856c-582718f10d1a" />
+<img width="964" height="1741" alt="image" src="https://github.com/user-attachments/assets/929697d9-6f7e-4b0c-a330-f1a9fde0f086" />
+<img width="964" height="1741" alt="image" src="https://github.com/user-attachments/assets/72e874c9-e91e-4afd-8988-c32412635daa" />
+
+# Endemic Life
+<img width="1425" height="2413" alt="image" src="https://github.com/user-attachments/assets/1a12c8be-0f9d-4d72-a06c-77c0536488ec" />
+
+# Smithy
+<img width="1425" height="2413" alt="image" src="https://github.com/user-attachments/assets/071eac8c-3dae-4381-90d0-4fd9528acdcc" />
+
+# Heat Map
+<img width="1425" height="2413" alt="image" src="https://github.com/user-attachments/assets/2b8ff088-8dd1-4e71-94b2-7f94ce2b91e1" />
+
+
+
