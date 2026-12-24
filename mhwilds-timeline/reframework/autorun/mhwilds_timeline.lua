@@ -4,7 +4,7 @@
 -- Every hook and read is guarded: a name the game renamed disables that one stat and is
 -- logged as an "err" event (shown on the dashboard) instead of breaking the script.
 
-local VERSION = "0.5.2"
+local VERSION = "0.5.3"
 local DIR = "mhwilds_timeline/"
 local FLUSH_SECS = 5        -- damage buffers -> file
 local MOVE_SECS = 10        -- distance buffer -> file
@@ -587,6 +587,9 @@ end
 -- changeItemPouchNum(id, amount, POUCH_CHANGE_TYPE) and changeItemBoxNum(id, amount). Moving items between
 -- pouch and box shows up as minus on one side and plus on the other, so every 5 s gains are netted against
 -- decreases of the same item on the other side; what is left was really gained.
+-- Applying an item loadout first puts the whole pouch into the box, and that emptying of the pouch does not go
+-- through changeItemPouchNum. So the pouch contents are read at every flush too, and an item never counts for more
+-- than pouch + box together really grew.
 -- Source: "reward" = into the item box shortly after a quest clear, "town" = in a life area (shop, crafting,
 -- trades), else "field" (gathered, carved, captured, picked up).
 local loot = { gain = { pouch = {}, box = {} }, minus = { pouch = {}, box = {} }, dbg = {}, dbg_left = 40 }
@@ -662,7 +665,31 @@ local function item_name(id)
     return enum_names("app.ItemDef.ID")[id] or ("Item " .. id)
 end
 
+-- item id -> amount in the pouch right now; nil when the save data cannot be read
+local function pouch_counts()
+    local save = call(sdk.get_managed_singleton("app.SaveDataManager"), "getCurrentUserSaveData")
+    local arr = save and field(field(save, "_Item"), "_PouchItem")
+    if not arr then return nil end
+    local okn, n = pcall(arr.get_size, arr)
+    if not okn or not n then return nil end
+    local out = {}
+    for i = 0, n - 1 do
+        local w = elem(arr, i)
+        local num = w and field(w, "Num")
+        if type(num) == "number" and num > 0 then
+            local id = call(w, "get_ItemId") or field(w, "ItemId")
+            if type(id) == "number" and id > 0 then out[id] = (out[id] or 0) + num end
+        end
+    end
+    return out
+end
+
+local pouch_last = nil   -- pouch at the previous flush
 flush_loot = function()
+    local okp, pouch_now = pcall(pouch_counts)
+    if not okp then pouch_now = nil end
+    local pouch_was = pouch_last
+    pouch_last = pouch_now
     if #loot.dbg > 0 then
         local cts = enum_names("app.savedata.cItemParam.POUCH_CHANGE_TYPE")
         for _, d in ipairs(loot.dbg) do d.ctName = d.ct and cts[d.ct] or nil end
@@ -686,8 +713,32 @@ flush_loot = function()
             loot.minus[other][id] = m
         end
     end
+    -- how much pouch + box really grew; nil = unknown (pouch not readable, or an item the pouch list does not hold)
+    local function grown(id)
+        if not (pouch_was and pouch_now) or not (pouch_was[id] or pouch_now[id]) then return nil end
+        local d = (pouch_now[id] or 0) - (pouch_was[id] or 0) - (loot.minus.box[id] or 0)
+        for _, v in pairs(loot.gain.box[id] or {}) do d = d + v end
+        return math.max(0, d)
+    end
+    local real = {}
+    for _, where in ipairs({ "pouch", "box" }) do
+        for id in pairs(loot.gain[where]) do real[id] = grown(id) end   -- before net() uses up the minus counts
+    end
     net("pouch", "box")
     net("box", "pouch")
+    for id, o in pairs(out) do
+        if real[id] then
+            local over = -real[id]
+            for _, n in pairs(o) do over = over + n end
+            for _, src in ipairs(SRC_ORDER) do
+                local take = math.min(o[src] or 0, math.max(0, over))
+                if take > 0 then
+                    o[src], over = o[src] - take, over - take
+                    if o[src] == 0 then o[src] = nil end
+                end
+            end
+        end
+    end
     loot.gain, loot.minus = { pouch = {}, box = {} }, { pouch = {}, box = {} }
     for id, o in pairs(out) do
         local name = item_name(id)

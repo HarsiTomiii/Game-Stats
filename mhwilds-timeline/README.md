@@ -88,7 +88,7 @@ Launch options, set in Steam → Monster Hunter Wilds → Properties:
 | Hunter | name, Hunter Rank, weapon type, location |
 | Monster size | size (percent of base) and crown of each large monster you slay or capture |
 | Hunt log | the game's field guide records from the save: hunted, slain, captured, smallest/largest size |
-| Loot | every item that enters your pouch or item box, with its name and count. Moving items between pouch and box is not counted (gains are netted against the same item leaving the other side within 5 s) |
+| Loot | every item that enters your pouch or item box, with its name and count. Moving items between pouch and box is not counted (gains are netted against the same item leaving the other side within 5 s), and neither is restocking from an item loadout (an item never counts for more than pouch + box really grew) |
 | Where you are | position 4× a second, added up as seconds per 4 m square and locale (base camp / quest / exploring), written every 30 s; standing still over 2 minutes is not counted (script 0.5.0+) |
 | Endemic life and fish | the game's own catch counts from the save, checked every 20 s; every increase becomes a "Caught" / "Fished" row (script 0.5.0+) |
 
