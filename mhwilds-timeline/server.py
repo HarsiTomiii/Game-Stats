@@ -294,7 +294,13 @@ def species_name(name):
 
 
 HIDDEN = "[???]"   # the game's item names for a monster it has not identified yet: "[???] Claw"
-ITEM_NAMES = {it.get("game_id"): _en(it.get("names")) for it in load_json(RAW_ITEMS, []) or [] if isinstance(it, dict)}
+
+
+def load_item_names():
+    return {it.get("game_id"): _en(it.get("names")) for it in load_json(RAW_ITEMS, []) or [] if isinstance(it, dict)}
+
+
+ITEM_NAMES = load_item_names()
 
 
 def item_name(name, iid):
@@ -1110,8 +1116,9 @@ def fetch_module():
 
 def reload_data():
     """Use the database files again after a download."""
-    global GUIDE, DROPS, WEAPONS, ARMOR, LIFE, LIFE_BY_EM, CAMPS
+    global GUIDE, DROPS, ITEM_NAMES, WEAPONS, ARMOR, LIFE, LIFE_BY_EM, CAMPS
     GUIDE, DROPS = load_guide()
+    ITEM_NAMES = load_item_names()
     WEAPONS, ARMOR = load_smithy()
     LIFE = load_life()
     LIFE_BY_EM = {em: c for c in LIFE for em in c.get("ems") or []}
