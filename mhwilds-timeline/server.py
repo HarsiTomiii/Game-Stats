@@ -838,8 +838,9 @@ class Timeline:
             kills = {species_name(k["name"]) for k in h["kills"]} or ({h["targets"][0]} if len(h["targets"]) == 1 else set())
             return next(iter(kills)) if len(kills) == 1 else None
         if src == "field" and self.last_kill and t - self.last_kill[1] <= CARVE_WINDOW:
-            # carve/capture reward: only items that monster can drop (when the database knows it)
-            if droppers is None or self.last_kill[0] in droppers or not any(g["name"] == self.last_kill[0] for g in GUIDE):
+            # carve/capture reward: only items that monster can drop. After a quest the box also gets supplies (Potion,
+            # Ration...), which no monster drops. A monster the guide does not know gets everything.
+            if self.last_kill[0] in (droppers or ()) or not any(g["name"] == self.last_kill[0] for g in GUIDE):
                 return self.last_kill[0]
         return None
 
