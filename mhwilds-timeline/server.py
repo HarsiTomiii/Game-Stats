@@ -271,6 +271,8 @@ def load_guide():
 
 GUIDE, DROPS = load_guide()
 VARIANT_PREFIXES = ("alpha ", "tempered ", "arch-tempered ", "frenzied ")
+# Story names: what the game calls a monster until the Guild has identified it (first hunt in the main story).
+STORY_NAMES = {"the black flame": "Nu Udra", "the white wraith": "Arkveld"}
 
 
 def species_name(name):
@@ -280,6 +282,8 @@ def species_name(name):
     names = {g["name"].lower(): g["name"] for g in GUIDE if g["name"]}
     if low in names:
         return names[low]
+    if low in STORY_NAMES:
+        return STORY_NAMES[low]
     for g in GUIDE:
         if any(low == str(v or "").lower() for v in g["variants"]):
             return g["name"]
