@@ -293,6 +293,17 @@ def species_name(name):
     return name
 
 
+HIDDEN = "[???]"   # the game's item names for a monster it has not identified yet: "[???] Claw"
+ITEM_NAMES = {it.get("game_id"): _en(it.get("names")) for it in load_json(RAW_ITEMS, []) or [] if isinstance(it, dict)}
+
+
+def item_name(name, iid):
+    """Real name of a hidden monster material. The database numbers items one higher than the game; that only drifts
+    for late event items, so just monster drops are looked up."""
+    real = ITEM_NAMES.get(iid + 1) if HIDDEN in name and isinstance(iid, int) else None
+    return real if real in DROPS else name
+
+
 # Creatures (endemic life + fish) for the Endemic Life page, and what each large monster attacks with (Equipment tab).
 LIFE_PATH = os.path.join(DATA_DIR, "life.json")
 EXTRA_PATH = os.path.join(DATA_DIR, "monster-extra.json")
@@ -421,6 +432,7 @@ class Timeline:
         self.heat = {}           # (session, day, stage code) -> {(ix, iz): [base s, quest s, field s, height * s]}
         self.loc_time = {}       # (session, day, locale name) -> [base min, quest min, field min]
         self.marks = []          # kills and carts with a position
+        self.hidden = {}         # hidden item name -> real name, learned from loot (the box has names only)
         self.gear = None         # latest gear record (worn gear, item box, owned gear, zenny)
         self.armor_levels = {}   # armour piece -> upgrade level when last worn (the script reads levels of worn pieces only)
         self.last_quest = None   # (hunt, end time) of the quest that ended last: rewards come after it
@@ -508,6 +520,7 @@ class Timeline:
             self.gear = dict(r, ts=iso(t))
             self.gear.pop("e", None)
             self.gear.pop("t", None)
+            self._unhide_gear()
             for a in r.get("armor") or []:
                 if isinstance(a, dict) and a.get("name") and a.get("level"):
                     self.armor_levels[a["name"]] = a["level"]
@@ -688,6 +701,11 @@ class Timeline:
             if n <= 0:
                 return
             name = str(r.get("name") or f"Item {r.get('id')}")[:80]
+            real = item_name(name, r.get("id"))
+            if real != name and self.hidden.get(name) != real:
+                self.hidden[name] = real
+                self._unhide_gear()   # the box may have been logged just before
+            name = real
             src = r.get("src") if r.get("src") in LOOT_SRC else "field"
             b = self._bucket(t)
             b.setdefault("loot", {}).setdefault(name, [0, 0, 0])[LOOT_SRC.index(src)] += n
@@ -780,6 +798,17 @@ class Timeline:
                 "locales": [{"name": n, "base": v[0], "quest": v[1], "field": v[2]} for n, v in sorted(locs.items(), key=lambda x: -sum(x[1]))],
                 "marks": [m for m in self.marks if ok(m["session"], m["ts"][:10])],
                 "current": self.state["stage"], "any": bool(self.heat), "ver": self.ver}
+
+    def _unhide_gear(self):
+        """Real names for hidden materials in the latest item box and pouch."""
+        for k in ("box", "pouch"):
+            src = (self.gear or {}).get(k)
+            if isinstance(src, dict) and any(n in self.hidden for n in src):
+                out = {}
+                for n, v in src.items():
+                    n = self.hidden.get(n, n)
+                    out[n] = out.get(n, 0) + v
+                self.gear[k] = out
 
     def _mon(self, name):
         """Monster record: our own counts, kill history and the loot credited to it (field guide).
